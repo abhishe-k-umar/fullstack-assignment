@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Task 5 — Interactive Product Filter</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;padding:22px;background:#f6fbfb;color:#112626}
+    .card{max-width:1000px;margin:0 auto;background:#fff;padding:18px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.04)}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .small-btn{padding:8px 10px;border-radius:8px;border:0;background:#eee;cursor:pointer}
+    input{padding:8px;border-radius:8px;border:1px solid #d6dde6}
+    .product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:12px}
+    .product{padding:10px;border-radius:8px;border:1px solid #e6edf2;background:#fff}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef6f5;color:#0b3a36;margin-right:8px}
+    .muted{color:#677777}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 style="color:#2b7a78;margin-top:0">Task 5 — Interactive Product Filter</h1>
+    <p class="muted">Filter by category or keyword. Click a category then Search (or press Enter).</p>
+
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <div>
+        <span class="pill">Categories</span>
+        <button class="small-btn categoryBtn" data-cat="All">All</button>
+        <button class="small-btn categoryBtn" data-cat="Electronics">Electronics</button>
+        <button class="small-btn categoryBtn" data-cat="Clothing">Clothing</button>
+        <button class="small-btn categoryBtn" data-cat="Books">Books</button>
+      </div>
+
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+        <input id="searchBox" placeholder="Search products..." />
+        <button id="searchBtn" class="small-btn">Search</button>
+      </div>
+    </div>
+
+    <div id="products" class="product-grid"></div>
+    <div id="noMatch" class="muted" style="display:none;margin-top:12px">No matching products found.</div>
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const productList = [
+    { name:'Wireless Headphones', category:'Electronics' },
+    { name:'Smartphone', category:'Electronics' },
+    { name:'Laptop Sleeve', category:'Electronics' },
+    { name:'Bluetooth Speaker', category:'Electronics' },
+    { name:'Men T-Shirt', category:'Clothing' },
+    { name:'Women Jacket', category:'Clothing' },
+    { name:'Running Shoes', category:'Clothing' },
+    { name:'JavaScript Book', category:'Books' },
+    { name:'Cooking Recipes', category:'Books' },
+    { name:'Children Storybook', category:'Books' }
+  ];
+
+  const productsEl = document.getElementById('products');
+  const noMatch = document.getElementById('noMatch');
+  const categoryBtns = document.querySelectorAll('.categoryBtn');
+  const searchBox = document.getElementById('searchBox');
+  const searchBtn = document.getElementById('searchBtn');
+
+  function renderItems(list){
+    productsEl.innerHTML = '';
+    if (list.length === 0) { noMatch.style.display = 'block'; return; }
+    noMatch.style.display = 'none';
+    list.forEach(p => {
+      const d = document.createElement('div');
+      d.className = 'product';
+      d.innerHTML = `<strong>${p.name}</strong><div class="muted">${p.category}</div>`;
+      productsEl.appendChild(d);
+    });
+  }
+
+  function filterBy(cat, keyword=''){
+    const kw = (keyword || '').trim().toLowerCase();
+    const filtered = productList.filter(p => {
+      const catMatch = (cat === 'All') || p.category === cat;
+      const kwMatch = !kw || p.name.toLowerCase().includes(kw);
+      return catMatch && kwMatch;
+    });
+    renderItems(filtered);
+  }
+
+  renderItems(productList);
+
+  // visual selection state helper
+  function clearSelected(){
+    categoryBtns.forEach(b => {
+      b.style.background = '';
+      b.style.color = '';
+    });
+  }
+
+  categoryBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      clearSelected();
+      btn.style.background = '#dff7f6';
+      btn.style.color = '#0b3a36';
+      filterBy(btn.dataset.cat, searchBox.value);
+    });
+  });
+
+  searchBtn.addEventListener('click', () => {
+    const sel = Array.from(categoryBtns).find(b => b.style.background !== '');
+    const cat = sel ? sel.dataset.cat : 'All';
+    filterBy(cat, searchBox.value);
+  });
+
+  searchBox.addEventListener('keydown', (e) => { if (e.key === 'Enter') searchBtn.click(); });
+
+});
+</script>
+</body>
+</html>

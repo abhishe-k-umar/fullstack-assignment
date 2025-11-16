@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Task 1 — Dynamic To-Do List</title>
+  <style>
+    body{font-family:Inter,system-ui,Arial,sans-serif;margin:20px;background:#f7f9fb;color:#1b2430}
+    .container{max-width:880px;margin:0 auto;padding:18px;background:#fff;border-radius:12px;box-shadow:0 6px 20px rgba(10,20,30,.06)}
+    h1{color:#2b7a78;margin-top:0}
+    .row{display:flex;gap:12px;align-items:center}
+    input{flex:1;padding:10px;border-radius:8px;border:1px solid #d6dde6}
+    button{cursor:pointer;border:0;padding:8px 12px;border-radius:8px;background:#2b7a78;color:#fff}
+    ul{list-style:none;padding:0;margin-top:12px}
+    li{display:flex;align-items:center;justify-content:space-between;padding:8px;border-radius:8px;border:1px solid #e6edf2;margin-bottom:8px;background:#fbfeff}
+    .muted{color:#666;font-size:13px}
+    .small-btn{background:#eee;color:#333;padding:6px 8px;border-radius:6px;border:0;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Task 1 — Dynamic To-Do List</h1>
+    <p class="muted">Add / Edit / Delete tasks. Tasks persist using localStorage. Export & Clear available.</p>
+
+    <div class="row" style="margin-top:12px">
+      <input id="newTask" placeholder="Type a task and press Add or Enter" />
+      <button id="addTaskBtn">Add Task</button>
+    </div>
+
+    <ul id="todoList" aria-live="polite"></ul>
+
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button id="clearAll" class="small-btn">Clear All</button>
+      <button id="exportTasks" class="small-btn">Export JSON</button>
+    </div>
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const STORAGE_KEY = 'assignment_todo_v1';
+  const newTaskInput = document.getElementById('newTask');
+  const addBtn = document.getElementById('addTaskBtn');
+  const todoList = document.getElementById('todoList');
+  const clearAll = document.getElementById('clearAll');
+  const exportBtn = document.getElementById('exportTasks');
+
+  // defensive parse for localStorage
+  let tasks = [];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    tasks = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(tasks)) tasks = [];
+  } catch (err) {
+    console.warn('Corrupt todo data, resetting localStorage key:', err);
+    localStorage.removeItem(STORAGE_KEY);
+    tasks = [];
+  }
+
+  function render(){
+    todoList.innerHTML = '';
+    tasks.forEach((t, idx) => {
+      const li = document.createElement('li');
+
+      const left = document.createElement('div');
+      left.style.display = 'flex';
+      left.style.flexDirection = 'column';
+
+      const title = document.createElement('div');
+      title.textContent = t.text;
+      title.style.fontWeight = '600';
+
+      const meta = document.createElement('small');
+      meta.className = 'muted';
+      meta.textContent = t.createdAt ? new Date(t.createdAt).toLocaleString() : '';
+
+      left.appendChild(title);
+      left.appendChild(meta);
+
+      const actions = document.createElement('div');
+      actions.style.display = 'flex';
+      actions.style.gap = '8px';
+
+      const editBtn = document.createElement('button');
+      editBtn.textContent = 'Edit';
+      editBtn.className = 'small-btn';
+      editBtn.addEventListener('click', () => editTask(idx));
+
+      const delBtn = document.createElement('button');
+      delBtn.textContent = 'Delete';
+      delBtn.className = 'small-btn';
+      delBtn.addEventListener('click', () => {
+        if (confirm('Delete this task?')) { tasks.splice(idx,1); saveAndRender(); }
+      });
+
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+
+      li.appendChild(left);
+      li.appendChild(actions);
+      todoList.appendChild(li);
+    });
+  }
+
+  function saveAndRender(){
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    } catch (err) {
+      console.error('Failed to save tasks:', err);
+    }
+    render();
+  }
+
+  function addTask(text){
+    if (!text || !text.trim()) return;
+    tasks.unshift({ text: text.trim(), createdAt: Date.now() });
+    saveAndRender();
+  }
+
+  function editTask(idx){
+    const current = tasks[idx].text;
+    const newText = prompt('Edit task', current);
+    if (newText === null) return; // user cancelled
+    tasks[idx].text = newText.trim();
+    saveAndRender();
+  }
+
+  addBtn.addEventListener('click', () => {
+    addTask(newTaskInput.value);
+    newTaskInput.value = '';
+    newTaskInput.focus();
+  });
+
+  newTaskInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') addBtn.click(); });
+
+  clearAll.addEventListener('click', () => {
+    if (confirm('Clear all tasks?')) { tasks = []; saveAndRender(); }
+  });
+
+  exportBtn.addEventListener('click', () => {
+    const dataStr = JSON.stringify(tasks, null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'tasks.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  render();
+});
+</script>
+</body>
+</html>

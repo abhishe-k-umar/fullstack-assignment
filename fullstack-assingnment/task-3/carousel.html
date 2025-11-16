@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Task 3 — Image Carousel</title>
+  <style>
+    body{font-family:Inter,Arial,sans-serif;padding:24px;background:#f5fbfb;color:#122425}
+    .wrap{max-width:820px;margin:0 auto;background:#fff;padding:18px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+    .carousel{position:relative;overflow:hidden;border-radius:10px;border:1px solid #e9f0f4}
+    .carousel img{width:100%;display:block;height:420px;object-fit:cover}
+    .controls{position:absolute;top:50%;left:0;right:0;display:flex;justify-content:space-between;transform:translateY(-50%);padding:0 12px}
+    .controls button{background:rgba(0,0,0,.45);color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer}
+    .small{margin-top:12px;padding:8px 10px;border-radius:8px;border:0;background:#eee;cursor:pointer}
+    .muted{color:#667777;font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 style="color:#2b7a78;margin-top:0">Task 3 — Image Carousel</h1>
+    <p class="muted">Auto changes every 3s. Hover to pause. Use arrow keys to navigate.</p>
+
+    <div id="carousel" tabindex="0" class="carousel" aria-roledescription="carousel">
+      <img id="carouselImg" alt="carousel image" src="" />
+      <div class="controls">
+        <button id="prevBtn" aria-label="Previous image">◀</button>
+        <button id="nextBtn" aria-label="Next image">▶</button>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;align-items:center">
+      <small class="muted">Auto changes every 3 seconds. Hover to pause.</small>
+      <button id="pauseBtn" class="small">Pause</button>
+      <button id="resumeBtn" class="small" style="display:none">Resume</button>
+    </div>
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const images = [
+    'https://picsum.photos/id/1015/900/600',
+    'https://picsum.photos/id/1016/900/600',
+    'https://picsum.photos/id/1020/900/600',
+    'https://picsum.photos/id/1024/900/600',
+    'https://picsum.photos/id/1033/900/600'
+  ];
+  let idx = 0;
+  const imgEl = document.getElementById('carouselImg');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const carousel = document.getElementById('carousel');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const resumeBtn = document.getElementById('resumeBtn');
+  let auto = null;
+
+  function show(i){
+    idx = (i + images.length) % images.length;
+    imgEl.src = images[idx];
+    imgEl.alt = `Slide ${idx+1}`;
+  }
+
+  prevBtn.addEventListener('click', () => show(idx-1));
+  nextBtn.addEventListener('click', () => show(idx+1));
+
+  function startAuto(){
+    if (auto) return; // already started
+    auto = setInterval(() => show(idx+1), 3000);
+    pauseBtn.style.display = 'inline-block';
+    resumeBtn.style.display = 'none';
+  }
+  function stopAuto(){
+    if (!auto) return;
+    clearInterval(auto);
+    auto = null;
+    pauseBtn.style.display = 'none';
+    resumeBtn.style.display = 'inline-block';
+  }
+
+  carousel.addEventListener('mouseenter', () => { if (auto) stopAuto(); });
+  carousel.addEventListener('mouseleave', () => { if (!auto) startAuto(); });
+
+  pauseBtn.addEventListener('click', stopAuto);
+  resumeBtn.addEventListener('click', startAuto);
+
+  carousel.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(idx-1);
+    if (e.key === 'ArrowRight') show(idx+1);
+  });
+
+  // init
+  show(0);
+  startAuto();
+});
+</script>
+</body>
+</html>

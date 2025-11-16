@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Task 2 — Live Character Counter</title>
+  <style>
+    body{font-family:Inter,Arial,sans-serif;padding:20px;background:#f7f9fb;color:#102223}
+    .card{max-width:760px;margin:0 auto;background:#fff;padding:18px;border-radius:12px;box-shadow:0 6px 20px rgba(10,20,30,.06)}
+    textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #d6dde6;box-sizing:border-box}
+    .counter{font-weight:700}
+    .muted{color:#666;font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 style="color:#2b7a78;margin-top:0">Task 2 — Live Character Counter</h1>
+    <p class="muted">Shows remaining characters (max 100). Color changes as limit approaches. Stops at limit.</p>
+
+    <label for="counterArea">Write (max 100 chars)</label>
+    <textarea id="counterArea" maxlength="100" rows="5" placeholder="Start typing..."></textarea>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+      <div id="charInfo"><span class="counter" id="charsLeft">100</span> characters left</div>
+      <small id="limitNote" class="muted"></small>
+    </div>
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const area = document.getElementById('counterArea');
+  const charsLeftEl = document.getElementById('charsLeft');
+  const limit = 100;
+
+  function update(){
+    // handle paste and programmatic changes robustly
+    if (area.value.length > limit) area.value = area.value.slice(0, limit);
+    const used = area.value.length;
+    const left = limit - used;
+    charsLeftEl.textContent = left >= 0 ? left : 0;
+
+    // color change
+    if (left > 30) {
+      charsLeftEl.style.color = '#2cb67d'; // green
+    } else if (left > 10) {
+      charsLeftEl.style.color = '#e6a23c'; // orange
+    } else {
+      charsLeftEl.style.color = '#e65050'; // red
+    }
+  }
+
+  area.addEventListener('input', update);
+  update();
+});
+</script>
+</body>
+</html>
